@@ -7,6 +7,11 @@
       "name": "commit-gate",
       "source": "./plugins/commit-gate",
       "description": "A git commit made by Claude Code goes through only if the tests are green."
+    },
+    {
+      "name": "readonly-reviewer",
+      "source": "./plugins/readonly-reviewer",
+      "description": "A reviewer subagent that can read, search and list, and nothing else."
     }
   ]
 }

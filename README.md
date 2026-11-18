@@ -6,6 +6,7 @@ built and measured on camera on a public demo repo, and each README says what th
 | Piece | What it does | Measured |
 | --- | --- | --- |
 | [commit-gate](plugins/commit-gate) | A `git commit` made by Claude Code goes through only if the tests are green | 3 bad commits at each gate: the Claude Code hook and the git hook each stopped 2 and missed a different one; together they stopped 3 |
+| [readonly-reviewer](plugins/readonly-reviewer) | A reviewer subagent that can read, search and list, and nothing else | 4 green tests sat on 2 planted bugs; the reviewer reported both from the diff |
 | [hooks-doctor](https://github.com/agentshipped/hooks-doctor) | Which of your hooks never fire, and why (its own repo, runs with `npx`) | 5 hooks against a real session log: 1 never fired, 1 did not see edits |
 
 ## Install

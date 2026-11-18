@@ -59,6 +59,11 @@ git config core.hooksPath .githooks; echo four > a.txt
 (unset COMMIT_GATE_CMD; git commit -qam "no test command" 2>"$TMP/err"); check "no test command and no package.json: commit allowed" 0 $?
 check "and it says the gate is off" "commit-gate: no COMMIT_GATE_CMD and no package.json, the gate is off" "$(cat "$TMP/err")"
 
+echo "== readonly-reviewer"
+agent="$ROOT/plugins/readonly-reviewer/agents/reviewer.md"
+check "tools are exactly Read, Grep, Glob" "tools: Read, Grep, Glob" "$(grep '^tools:' "$agent")"
+check "no write or shell tool named" 0 "$(grep -cE '^tools:.*(Edit|Write|Bash)' "$agent")"
+
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

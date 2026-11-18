@@ -1,0 +1,8 @@
+{
+  "name": "readonly-reviewer",
+  "description": "A reviewer subagent that can read, search and list, and nothing else.",
+  "author": { "name": "Agent Shipped", "url": "https://www.youtube.com/@AgentShipped" },
+  "homepage": "https://github.com/agentshipped/kit/tree/main/plugins/readonly-reviewer",
+  "license": "MIT",
+  "keywords": ["subagent", "review", "read-only"]
+}
