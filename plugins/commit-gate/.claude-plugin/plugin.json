@@ -1,0 +1,8 @@
+{
+  "name": "commit-gate",
+  "description": "A git commit made by Claude Code goes through only if the tests are green.",
+  "author": { "name": "Agent Shipped", "url": "https://www.youtube.com/@AgentShipped" },
+  "homepage": "https://github.com/agentshipped/kit/tree/main/plugins/commit-gate",
+  "license": "MIT",
+  "keywords": ["hooks", "git", "tests", "commit"]
+}

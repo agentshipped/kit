@@ -1,0 +1,19 @@
+#!/bin/sh
+# git pre-commit hook: the commit goes through only if the tests are green.
+#   COMMIT_GATE_CMD  the test command (default: npm test, when the repo has a package.json)
+#   COMMIT_GATE_LOG  a file that gets one line per blocked commit (off unless set)
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "$root" || exit 1
+
+tests="${COMMIT_GATE_CMD:-}"
+if [ -z "$tests" ]; then
+  [ -f package.json ] || { echo 'commit-gate: no COMMIT_GATE_CMD and no package.json, the gate is off' >&2; exit 0; }
+  tests='npm test'
+fi
+if sh -c "$tests" >/dev/null 2>&1; then
+  exit 0
+fi
+
+echo 'BLOCKED: tests are red' >&2
+if [ -n "${COMMIT_GATE_LOG:-}" ]; then echo 'git-hook blocked' >> "$COMMIT_GATE_LOG"; fi
+exit 1

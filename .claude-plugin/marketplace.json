@@ -1,0 +1,12 @@
+{
+  "name": "agentshipped",
+  "owner": { "name": "Agent Shipped" },
+  "description": "Small Claude Code pieces from the Agent Shipped videos. Each one was measured on camera on a public demo repo.",
+  "plugins": [
+    {
+      "name": "commit-gate",
+      "source": "./plugins/commit-gate",
+      "description": "A git commit made by Claude Code goes through only if the tests are green."
+    }
+  ]
+}
