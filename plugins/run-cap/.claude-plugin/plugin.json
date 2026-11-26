@@ -1,0 +1,8 @@
+{
+  "name": "run-cap",
+  "description": "A headless Claude Code run under three caps (turns, dollars, a clock) that always leaves one log line and an exit code CI can fail on.",
+  "author": { "name": "Agent Shipped", "url": "https://www.youtube.com/@AgentShipped" },
+  "homepage": "https://github.com/agentshipped/kit/tree/main/plugins/run-cap",
+  "license": "MIT",
+  "keywords": ["headless", "ci", "budget", "timeout"]
+}

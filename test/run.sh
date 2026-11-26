@@ -64,6 +64,37 @@ agent="$ROOT/plugins/readonly-reviewer/agents/reviewer.md"
 check "tools are exactly Read, Grep, Glob" "tools: Read, Grep, Glob" "$(grep '^tools:' "$agent")"
 check "no write or shell tool named" 0 "$(grep -cE '^tools:.*(Edit|Write|Bash)' "$agent")"
 
+echo "== run-cap (a fake claude on PATH: no model call, no cost)"
+WRAP="$ROOT/plugins/run-cap/skills/run-cap/run-capped.sh"
+check "the skill names itself run-cap" "name: run-cap" "$(grep '^name:' "$ROOT/plugins/run-cap/skills/run-cap/SKILL.md")"
+mkdir -p "$TMP/bin" && cat > "$TMP/bin/claude" <<'FAKE'
+#!/usr/bin/env bash
+case "$FAKE_CLAUDE" in
+  success) echo '{"type":"result","subtype":"success","total_cost_usd":0.02}' ;;
+  turns)   echo '{"type":"result","subtype":"error_max_turns","total_cost_usd":0.12}'; exit 1 ;;
+  empty)   exit 1 ;;
+  hang)    echo edit > edited.txt; sleep 30 ;;
+esac
+FAKE
+chmod +x "$TMP/bin/claude"
+rc="$TMP/rc"; mkdir -p "$rc" && cd "$rc" && git init -q -b main
+git config user.name test; git config user.email test
+echo out/ > .gitignore && echo "do the job" > task.txt && git add -A && git commit -qm base
+wrap() {  # wrap <fake mode> <seconds> -> exit code of the wrapper
+  (cd "$rc" && FAKE_CLAUDE="$1" PATH="$TMP/bin:$PATH" bash "$WRAP" "$2" 3 0.05 task.txt >/dev/null 2>&1); echo $?
+}
+last() { tail -n 1 "$rc/out/runs.jsonl" | jq -r "$1"; }
+check "success: exit 0" 0 "$(wrap success 10)"
+check "success: logged with its cost" "success 0 0.02 0" "$(last '"\(.ended) \(.exit) \(.cost) \(.files)"')"
+check "turn cap: exit 1" 1 "$(wrap turns 10)"
+check "turn cap: logged with its subtype and cost" "error_max_turns 1 0.12" "$(last '"\(.ended) \(.exit) \(.cost)"')"
+check "no result at all: exit 1" 1 "$(wrap empty 10)"
+check "no result at all: logged as unknown" "unknown 1 null" "$(last '"\(.ended) \(.exit) \(.cost)"')"
+check "killed by the clock: exit 124" 124 "$(wrap hang 1)"
+check "killed by the clock: still a row, cost null, the edit counted" "timeout 124 null 1" "$(last '"\(.ended) \(.exit) \(.cost) \(.files)"')"
+check "one line per run" 4 "$(wc -l < "$rc/out/runs.jsonl" | tr -d ' ')"
+check "the cap is in every line" 4 "$(grep -c '"cap":"wrapper [0-9]*s 3t 0.05usd"' "$rc/out/runs.jsonl")"
+
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

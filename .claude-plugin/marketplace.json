@@ -12,6 +12,11 @@
       "name": "readonly-reviewer",
       "source": "./plugins/readonly-reviewer",
       "description": "A reviewer subagent that can read, search and list, and nothing else."
+    },
+    {
+      "name": "run-cap",
+      "source": "./plugins/run-cap",
+      "description": "A headless Claude Code run under three caps (turns, dollars, a clock) that always leaves one log line and an exit code CI can fail on."
     }
   ]
 }
