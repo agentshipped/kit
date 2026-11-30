@@ -72,3 +72,7 @@ Copy [`scripts/commit-gate.sh`](scripts/commit-gate.sh) to `.claude/hooks/commit
 ```
 
 Use one route, not both: the same hook in settings and in a plugin runs twice.
+
+## Shown in
+
+- [I sent six bad commits at two gates. Each one missed a different one](https://youtu.be/N3DSkDEnKEA) · E029 · 2026-11-29 · [write-up](https://dev.to/agentshipped/git-hook-vs-claude-code-hook-each-missed-a-different-commit-m7m)
