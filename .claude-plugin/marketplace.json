@@ -1,6 +1,8 @@
 {
   "name": "agentshipped",
-  "owner": { "name": "Agent Shipped" },
+  "owner": {
+    "name": "Agent Shipped"
+  },
   "description": "Small Claude Code pieces from the Agent Shipped videos. Each one was measured on camera on a public demo repo.",
   "plugins": [
     {
@@ -17,6 +19,11 @@
       "name": "run-cap",
       "source": "./plugins/run-cap",
       "description": "A headless Claude Code run under three caps (turns, dollars, a clock) that always leaves one log line and an exit code CI can fail on."
+    },
+    {
+      "name": "permission-gate",
+      "source": "./plugins/permission-gate",
+      "description": "Every Claude Code tool call checked against a file of regex rules, with one JSON log line per call."
     }
   ]
 }

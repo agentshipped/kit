@@ -1,0 +1,8 @@
+{
+  "name": "permission-gate",
+  "description": "Every Claude Code tool call checked against a file of regex rules, with one JSON log line per call and the rule that decided it.",
+  "author": { "name": "Agent Shipped", "url": "https://www.youtube.com/@AgentShipped" },
+  "homepage": "https://github.com/agentshipped/kit/tree/main/plugins/permission-gate",
+  "license": "MIT",
+  "keywords": ["hooks", "permissions", "PreToolUse", "audit", "log"]
+}

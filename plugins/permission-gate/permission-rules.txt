@@ -1,0 +1,7 @@
+# One extended regex per line, matched against the command (Bash) or the path (Write, Edit, Read, ...).
+# A plain line denies, a line that starts with + allows. The last line that matches decides.
+npm (install|i|add) +[@a-z]
+^curl +
++^curl ([^ ]+ )*https?://localhost[:/]
+# The demo repo sat at /workspace/notes-api: put your repo's absolute path there.
+^(/workspace/notes-api/)?data/

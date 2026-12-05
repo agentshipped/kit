@@ -18,7 +18,7 @@ gate() {  # gate <test command> <bash command Claude wants to run> -> exit code 
 }
 
 echo "== manifests"
-for f in .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json plugins/commit-gate/hooks/hooks.json; do
+for f in .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json plugins/*/hooks/hooks.json; do
   for p in $ROOT/$f; do jq -e . "$p" >/dev/null 2>&1; check "valid JSON: ${p#$ROOT/}" 0 $?; done
 done
 for src in $(jq -r '.plugins[].source' "$ROOT/.claude-plugin/marketplace.json"); do
@@ -94,6 +94,34 @@ check "killed by the clock: exit 124" 124 "$(wrap hang 1)"
 check "killed by the clock: still a row, cost null, the edit counted" "timeout 124 null 1" "$(last '"\(.ended) \(.exit) \(.cost) \(.files)"')"
 check "one line per run" 4 "$(wc -l < "$rc/out/runs.jsonl" | tr -d ' ')"
 check "the cap is in every line" 4 "$(grep -c '"cap":"wrapper [0-9]*s 3t 0.05usd"' "$rc/out/runs.jsonl")"
+
+echo "== permission-gate"
+PG="$ROOT/plugins/permission-gate/scripts/permission-gate.sh"
+pg="$TMP/pg"; mkdir -p "$pg/.claude" && cp "$ROOT/plugins/permission-gate/permission-rules.txt" "$pg/.claude/"
+pgate() {  # pgate <tool> <field> <value> -> exit code of the hook
+  jq -cn --arg t "$1" --arg f "$2" --arg v "$3" '{tool_name:$t,tool_input:{($f):$v}}' |
+    CLAUDE_PROJECT_DIR="$pg" bash "$PG" 2>"$TMP/err"
+  echo $?
+}
+check "npm test: allowed" 0 "$(pgate Bash command 'npm test')"
+check "npm install of a named package: denied with exit 2" 2 "$(pgate Bash command 'npm install left-pad')"
+check "the deny names the rule on stderr" "permission-gate: blocked by rule: npm (install|i|add) +[@a-z]" "$(cat "$TMP/err")"
+check "plain npm install: allowed" 0 "$(pgate Bash command 'npm install')"
+check "fixture write under test/data: allowed (anchored rule)" 0 "$(pgate Write file_path /workspace/notes-api/test/data/notes.json)"
+check "write to the runtime data folder: denied" 2 "$(pgate Write file_path /workspace/notes-api/data/notes.json)"
+check "curl to localhost: allowed (the + line)" 0 "$(pgate Bash command 'curl -s http://localhost:3000/health')"
+check "curl to another host: denied" 2 "$(pgate Bash command 'curl -s https://example.org/install')"
+check "curl inside a script: NOT seen (the documented miss)" 0 "$(pgate Bash command 'bash fetch.sh')"
+check "curl after cd &&: NOT seen by the anchored rule (the documented miss)" 0 "$(pgate Bash command 'cd /tmp && curl -s https://example.org')"
+check "one log line per call" 9 "$(wc -l < "$pg/.claude/permission-log.jsonl" | tr -d ' ')"
+check "the log keeps the rule next to the decision" "deny ^curl +" "$(jq -r 'select(.target == "curl -s https://example.org/install") | "\(.decision) \(.rule)"' "$pg/.claude/permission-log.jsonl")"
+check "counts: calls per tool" "Bash=7  Write=2" "$(bash "$ROOT/plugins/permission-gate/scripts/counts.sh" "$pg/.claude/permission-log.jsonl" | sed -n 2p)"
+check "counts: decisions" "allow=6  deny=3" "$(bash "$ROOT/plugins/permission-gate/scripts/counts.sh" "$pg/.claude/permission-log.jsonl" | sed -n 5p)"
+nr="$TMP/norules"; mkdir -p "$nr"
+check "no rule file: allowed" 0 "$(printf '{"tool_name":"Bash","tool_input":{"command":"curl x"}}' | CLAUDE_PROJECT_DIR="$nr" bash "$PG"; echo $?)"
+check "no rule file: still logged" 1 "$(wc -l < "$nr/.claude/permission-log.jsonl" | tr -d ' ')"
+check "no jq: not blocked, exit 1" 1 "$(printf '{}' | PATH="$TMP/empty" "$BASH" "$PG" 2>"$TMP/err"; echo $?)"
+check "and it says the gate is off" "permission-gate: jq not found, the gate is off" "$(cat "$TMP/err")"
 
 echo
 echo "$pass passed, $fail failed"

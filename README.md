@@ -8,6 +8,7 @@ built and measured on camera on a public demo repo, and each README says what th
 | [commit-gate](plugins/commit-gate) | A `git commit` made by Claude Code goes through only if the tests are green | 3 bad commits at each gate: the Claude Code hook and the git hook each stopped 2 and missed a different one; together they stopped 3 |
 | [readonly-reviewer](plugins/readonly-reviewer) | A reviewer subagent that can read, search and list, and nothing else | 4 green tests sat on 2 planted bugs; the reviewer reported both from the diff |
 | [run-cap](plugins/run-cap) | A headless Claude Code run under three caps (turns, dollars, a clock) that always leaves one log line and an exit code CI can fail on | A bare `timeout` killed its run with exit 124 and a 0-byte result; the wrapper logged the same kill as a row a job can fail on |
+| [permission-gate](plugins/permission-gate) | Every Claude Code tool call checked against a file of regex rules, one JSON log line per call with the rule that decided it | 20 calls in one feature build, 5 denies, 2 of them wrong (both substring rules); it denied an `npm install` of a named package that the allow list `Bash(npm:*)` passes |
 | [hooks-doctor](https://github.com/agentshipped/hooks-doctor) | Which of your hooks never fire, and why (its own repo, runs with `npx`) | 5 hooks against a real session log: 1 never fired, 1 did not see edits |
 
 ## Install
@@ -44,8 +45,8 @@ bash test/run.sh
 ```
 
 Needs bash, jq, git and GNU `timeout`. It runs the run-cap wrapper against a fake `claude` (success, turn cap, no
-result, killed by the clock; no model call) and both gates against red and green tests, including the two cases they are known to
-miss, and checks the manifests.
+result, killed by the clock; no model call) both commit gates against red and green tests and the permission gate against the rule file from its video,
+including the cases each one is known to miss, and checks the manifests.
 
 ## License
 
