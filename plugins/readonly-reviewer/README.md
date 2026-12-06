@@ -41,3 +41,7 @@ Save [`agents/reviewer.md`](agents/reviewer.md) as `.claude/agents/reviewer.md` 
 
 Nothing in it names a language. The tools line is the part that carries over: read, search, list; no edit, no
 shell.
+
+## Shown in
+
+- [I planted two bugs behind four passing tests. A read-only agent found both](https://youtu.be/PlZRT3prO0g) · E030 · 2026-12-06 · [write-up](https://dev.to/agentshipped/a-read-only-subagent-found-2-bugs-behind-4-green-tests-129f)
