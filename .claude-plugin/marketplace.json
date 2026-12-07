@@ -24,6 +24,11 @@
       "name": "permission-gate",
       "source": "./plugins/permission-gate",
       "description": "Every Claude Code tool call checked against a file of regex rules, with one JSON log line per call."
+    },
+    {
+      "name": "secret-guard",
+      "source": "./plugins/secret-guard",
+      "description": "A write, edit or command holding a value from .env, or text of a secret's shape, is stopped before Claude Code runs it."
     }
   ]
 }

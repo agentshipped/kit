@@ -1,0 +1,8 @@
+{
+  "name": "secret-guard",
+  "description": "A PreToolUse hook that stops a Claude Code write, edit or command holding a value from .env or text that matches a secret pattern, with an exact-string allow file for public values.",
+  "author": { "name": "Agent Shipped", "url": "https://www.youtube.com/@AgentShipped" },
+  "homepage": "https://github.com/agentshipped/kit/tree/main/plugins/secret-guard",
+  "license": "MIT",
+  "keywords": ["hooks", "secrets", "PreToolUse", "dotenv", "leak"]
+}

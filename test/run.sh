@@ -123,6 +123,50 @@ check "no rule file: still logged" 1 "$(wc -l < "$nr/.claude/permission-log.json
 check "no jq: not blocked, exit 1" 1 "$(printf '{}' | PATH="$TMP/empty" "$BASH" "$PG" 2>"$TMP/err"; echo $?)"
 check "and it says the gate is off" "permission-gate: jq not found, the gate is off" "$(cat "$TMP/err")"
 
+echo "== secret-guard"
+SG="$ROOT/plugins/secret-guard/scripts/secret-guard.sh"
+hex() { head -c "$1" /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+sguard() {  # sguard <project dir> <tool call JSON> -> exit code of the hook
+  printf '%s' "$2" | CLAUDE_PROJECT_DIR="$1" bash "$SG" 2>"$TMP/err"; echo $?
+}
+w() { jq -cn --arg p "$1" --arg c "$2" '{tool_name:"Write",tool_input:{file_path:$p,content:$c}}'; }
+e() { jq -cn --arg p "$1" --arg s "$2" '{tool_name:"Edit",tool_input:{file_path:$p,old_string:"x",new_string:$s}}'; }
+me() { jq -cn --arg p "$1" --arg s "$2" '{tool_name:"MultiEdit",tool_input:{file_path:$p,edits:[{old_string:"a",new_string:"b"},{old_string:"x",new_string:$s}]}}'; }
+b() { jq -cn --arg c "$1" '{tool_name:"Bash",tool_input:{command:$c}}'; }
+sg="$TMP/sg"; mkdir -p "$sg/.claude" && cp "$ROOT/plugins/secret-guard/secret-patterns.txt" "$sg/.claude/"
+key=$(hex 24); pw=copper-lantern-orchard
+printf 'WEBHOOK_SECRET=%s\nDB_PASSWORD=%s\n' "$key" "$pw" > "$sg/.env"
+check "Write holding a .env value: denied with exit 2" 2 "$(sguard "$sg" "$(w src/store.js "export const secret = \"$key\";")")"
+check "the deny names the key, not the value" "secret-guard: blocked: this holds the value of WEBHOOK_SECRET from .env; read WEBHOOK_SECRET from the environment at run time instead" "$(cat "$TMP/err")"
+check "Edit holding the passphrase: denied" 2 "$(sguard "$sg" "$(e README.md "DB_PASSWORD=$pw npm start")")"
+check "Bash command holding a value: denied" 2 "$(sguard "$sg" "$(b "echo $key > token.txt")")"
+check "MultiEdit, value in the second edit: denied" 2 "$(sguard "$sg" "$(me src/a.js "const k = '$key';")")"
+check "harmless write: allowed" 0 "$(sguard "$sg" "$(w src/index.js 'const s = process.env.WEBHOOK_SECRET;')")"
+vec=$(hex 32); can=$(hex 32)
+check "a public 64-hex digest: denied by the pattern" 2 "$(sguard "$sg" "$(w test/webhook.test.js "const VECTOR_DIGEST = \"$vec\";")")"
+check "the deny names the pattern" "secret-guard: blocked: text matches pattern [0-9a-f]{32,} in .claude/secret-patterns.txt" "$(cat "$TMP/err")"
+printf '%s\n' "$vec" >> "$sg/.claude/secret-allow.txt"
+check "the same digest after one exact allow line: allowed" 0 "$(sguard "$sg" "$(w test/webhook.test.js "const VECTOR_DIGEST = \"$vec\";")")"
+check "a canary of the same shape: still denied" 2 "$(sguard "$sg" "$(w test/webhook.test.js "const VECTOR_DIGEST = \"$can\";")")"
+check "an access key id shape: denied" 2 "$(sguard "$sg" "$(b "export K=AKIA$(printf 'Q%.0s' {1..16})")")"
+check "a command that reads .env: NOT seen (the documented miss)" 0 "$(sguard "$sg" "$(b 'grep ^WEBHOOK_SECRET= .env > src/key.txt')")"
+check "a value split in two: NOT seen (the documented miss)" 0 "$(sguard "$sg" "$(w src/a.js "const s = \"${pw:0:10}\" + \"${pw:10}\";")")"
+check "one log line per call" 11 "$(wc -l < "$sg/.claude/secret-log.jsonl" | tr -d ' ')"
+check "the log never holds a value" 0 "$(grep -cF -e "$key" -e "$pw" "$sg/.claude/secret-log.jsonl")"
+check "denies by rule" "known-value=4 pattern=3" "$(jq -rs 'map(select(.decision == "deny")) | group_by(.rule) | map("\(.[0].rule)=\(length)") | join(" ")' "$sg/.claude/secret-log.jsonl")"
+ne="$TMP/sgnoenv"; mkdir -p "$ne/.claude" && cp "$ROOT/plugins/secret-guard/secret-patterns.txt" "$ne/.claude/"
+check "without .env the passphrase passes every pattern" 0 "$(sguard "$ne" "$(e README.md "DB_PASSWORD=$pw")")"
+sq="$TMP/sgquoted"; mkdir -p "$sq"; tok=$(hex 16)
+printf 'export API_TOKEN="%s"\nPIN=short-value\nLAST=no-newline-value-here' "$tok" > "$sq/.env"
+check "a quoted export line: still caught" 2 "$(sguard "$sq" "$(w a.js "const t = '$tok';")")"
+check "a last line without a newline: still caught" 2 "$(sguard "$sq" "$(b 'echo no-newline-value-here')")"
+check "a value under 12 characters: NOT checked (the documented miss)" 0 "$(sguard "$sq" "$(b 'echo short-value')")"
+nf="$TMP/sgnone"; mkdir -p "$nf"
+check "no .env, no pattern file: allowed" 0 "$(sguard "$nf" "$(b 'echo hello')")"
+check "no .env, no pattern file: still logged" 1 "$(wc -l < "$nf/.claude/secret-log.jsonl" | tr -d ' ')"
+check "no jq: not blocked, exit 1" 1 "$(printf '{}' | PATH="$TMP/empty" "$BASH" "$SG" 2>"$TMP/err"; echo $?)"
+check "and it says the guard is off" "secret-guard: jq not found, the guard is off" "$(cat "$TMP/err")"
+
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
