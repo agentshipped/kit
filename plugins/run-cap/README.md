@@ -70,3 +70,7 @@ The three layers carry over to any headless agent and any CI: the agent's own tu
 outside it (GitHub Actions `timeout-minutes`, a GitLab job `timeout`, cron under `timeout`), and a wrapper that
 turns every ending into a log line and an exit code. In Python that is `subprocess.run` with `timeout=`, a
 `TimeoutExpired` branch that writes the line itself, `json.loads` of the output, and `sys.exit`.
+
+## Shown in
+
+- [I capped one Claude Code run three ways. The clock left an empty file](https://youtu.be/axH95W3ej9w) · E031 · 2026-12-13 · [write-up](https://dev.to/agentshipped/capping-a-claude-code-run-the-clock-left-an-empty-file-45lk)
