@@ -85,3 +85,7 @@ and counts from the log. Codex CLI and Gemini CLI have pre-command hooks that ca
 JSON names the tool and the command differently, so the two `jq` lines that read them change. In CI the same loop
 can wrap shell calls. The counts work in PowerShell (`Get-Content | ConvertFrom-Json | Group-Object tool`) or in a few lines of
 Python with `json.loads` and `collections.Counter`.
+
+## Shown in
+
+- [I put every Claude Code call through one hook. Two of five blocks were wrong](https://youtu.be/-HDHZ4_dsiE) · E036 · 2026-12-20 · [write-up](https://dev.to/agentshipped/a-17-line-hook-gated-every-claude-code-call-2-of-5-blocks-were-wrong-47kk)
