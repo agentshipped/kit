@@ -53,17 +53,10 @@ The stops the video makes in the hook, on this repo's copy of it (the plugin ver
 lines for a missing `jq`, quoted values and comments). The same tour opens step by step in VS Code with the
 CodeTour extension: [`.tours/secret-guard.tour`](../../.tours/secret-guard.tour).
 
-- [the whole file](scripts/secret-guard.sh): The whole hook: plain bash and jq
-- [lines 5-7](scripts/secret-guard.sh#L5-L7): Reads the call Claude Code is about to make
-- [line 8](scripts/secret-guard.sh#L8): Pulls out the text the agent wants to write or run
-- [lines 10-18](scripts/secret-guard.sh#L10-L18): Rule 1: the values in your .env
-- [lines 12-13](scripts/secret-guard.sh#L12-L13): 12+ characters, searched as plain text
-- [line 13](scripts/secret-guard.sh#L13): A fixed string: no guessing, no look-alikes
-- [lines 23-30](scripts/secret-guard.sh#L23-L30): Rule 2: shapes from secret-patterns.txt
-- [lines 19-22](scripts/secret-guard.sh#L19-L22): Public values in the allow file are cut out first
-- [lines 15-16](scripts/secret-guard.sh#L15-L16): Exit 2 blocks the call; the agent reads the reason
-- [line 15](scripts/secret-guard.sh#L15): Names the key, never its value
-- [line 9](scripts/secret-guard.sh#L9): One log line per call, allowed or not
+- [the whole file](scripts/secret-guard.sh): Runs before every Write, Edit and Bash call
+- [lines 10-18](scripts/secret-guard.sh#L10-L18): Your real .env values, matched exactly
+- [lines 23-30](scripts/secret-guard.sh#L23-L30): Catches secret-shaped text it never saw
+- [lines 15-16](scripts/secret-guard.sh#L15-L16): Blocked, with a reason the agent can use
 
 ## Measured
 
