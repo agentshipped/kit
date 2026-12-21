@@ -21,10 +21,17 @@ log never holds the command or the value. The hook is the one from the video plu
 
 ## Use it
 
-The plugin brings the hook. Keep `.env` in `.gitignore`. Copy [`secret-patterns.txt`](secret-patterns.txt) to
-`.claude/secret-patterns.txt` and add the shapes your secrets have (a provider's key prefix, a long hex or base64
-run). Create an empty `.claude/secret-allow.txt`; it is committed with the repo, so only public values go in it.
-Add `.claude/secret-log.jsonl` to `.gitignore`.
+Install it, then type `/secret-guard:setup` in Claude Code. Your agent creates the two rule files,
+keeps the log out of git, checks for `jq`, adds patterns for the providers your project uses, and runs the
+hook on a made-up secret to show you the deny. Nothing to copy by hand. It never prints a value from `.env`.
+
+What the setup puts in your project:
+
+| File | What it does |
+| --- | --- |
+| `.claude/secret-patterns.txt` | one regex per line; a match in what the agent writes or runs is denied |
+| `.claude/secret-allow.txt` | exact public strings that may pass a pattern (committed, so public values only) |
+| `.gitignore` | `.env` and `.claude/secret-log.jsonl` |
 
 A deny prints the reason on stderr, which Claude Code shows the agent:
 
@@ -39,6 +46,24 @@ The counts the video ends on, from the repo root:
 jq -s -c 'group_by(.tool) | map({tool: .[0].tool, calls: length})' .claude/secret-log.jsonl
 jq -s -c 'map(select(.decision=="deny")) | group_by(.rule) | map({rule: .[0].rule, denies: length})' .claude/secret-log.jsonl
 ```
+
+## Walk through it
+
+The stops the video makes in the hook, on this repo's copy of it (the plugin version adds a few
+lines for a missing `jq`, quoted values and comments). The same tour opens step by step in VS Code with the
+CodeTour extension: [`.tours/secret-guard.tour`](../../.tours/secret-guard.tour).
+
+- [the whole file](scripts/secret-guard.sh): The whole hook: plain bash and jq
+- [lines 5-7](scripts/secret-guard.sh#L5-L7): Reads the call Claude Code is about to make
+- [line 8](scripts/secret-guard.sh#L8): Pulls out the text the agent wants to write or run
+- [lines 10-18](scripts/secret-guard.sh#L10-L18): Rule 1: the values in your .env
+- [lines 12-13](scripts/secret-guard.sh#L12-L13): 12+ characters, searched as plain text
+- [line 13](scripts/secret-guard.sh#L13): A fixed string: no guessing, no look-alikes
+- [lines 23-30](scripts/secret-guard.sh#L23-L30): Rule 2: shapes from secret-patterns.txt
+- [lines 19-22](scripts/secret-guard.sh#L19-L22): Public values in the allow file are cut out first
+- [lines 15-16](scripts/secret-guard.sh#L15-L16): Exit 2 blocks the call; the agent reads the reason
+- [line 15](scripts/secret-guard.sh#L15): Names the key, never its value
+- [line 9](scripts/secret-guard.sh#L9): One log line per call, allowed or not
 
 ## Measured
 
