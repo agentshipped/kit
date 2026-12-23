@@ -26,6 +26,15 @@ Say 'no findings' when there are none.
 Ask for it by name, `@agent-readonly-reviewer:reviewer`, or just ask Claude Code to review the last change with the
 reviewer agent. Its description also lets Claude pick it after a change that touches more than one file.
 
+## Example prompts
+
+- `Use the readonly-reviewer agent to review src/index.js and src/store.js.`
+- `Have the reviewer agent check which routes in src/index.js have no test.`
+- `Give the reviewer agent the diff of my uncommitted changes and list its findings.` The agent cannot run git, so
+  the main session hands it the diff.
+
+Tried on a small Express demo repo with Claude Code 2.1.316.
+
 ## Measured
 
 In the video, four passing tests sat on top of two planted bugs: a list route that accepted a limit one past its

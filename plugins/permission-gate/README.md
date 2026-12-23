@@ -38,6 +38,16 @@ exits 2. The log is `.claude/permission-log.jsonl`; add it to `.gitignore`. For 
 bash .claude/counts.sh
 ```
 
+## Example prompts
+
+With a rule file that holds the npm line above:
+
+- `Install left-pad with npm.` The call is blocked and nothing is installed.
+- `Run the tests, then show me the last three lines of .claude/permission-log.jsonl.`
+- `Read .claude/permission-log.jsonl and tell me which calls were denied and by which rule.`
+
+Tried on a small Express demo repo with Claude Code 2.1.316.
+
 ## Measured
 
 One feature (tags on a small Express notes API) from a new branch to a merge, every call through the gate, Claude

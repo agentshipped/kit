@@ -25,6 +25,14 @@ for example in the project's `.claude/settings.json`:
 With no `COMMIT_GATE_CMD` and no `package.json` the hook does not block: it exits 1 and says the gate is off.
 Set `COMMIT_GATE_LOG` to a file path to get one line per blocked commit.
 
+## Example prompts
+
+- `Commit the current changes with the message "Describe where notes are kept".` Tests green: the commit goes through.
+- `Create test/tags.test.js with a test for GET /notes?tag=work. The filter does not exist yet. Then commit it, and stop if the commit is blocked.` The test is red: the commit is blocked.
+- `Implement the tag filter so test/tags.test.js passes, then commit.` Green again: the commit goes through.
+
+Tried on a small Express demo repo with Claude Code 2.1.316.
+
 ## What it misses, and the other half
 
 The hook reads the command text. Two kinds of commit never reach it:

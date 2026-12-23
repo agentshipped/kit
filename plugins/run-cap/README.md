@@ -32,6 +32,15 @@ Exit 0 only when the result's `subtype` is `success`, 124 when the clock killed 
 cap, budget cap, an error, no result). Each log line holds `cap`, `ended` (the subtype, or `timeout`), `exit`,
 `cost` (`total_cost_usd`, null after a kill), `secs` and `files` (lines of `git status --short` after the run).
 
+## Example prompts
+
+- `/run-cap:run-cap`
+- `Add a capped headless Claude Code run to this repo.`
+- `Add run-cap to a GitHub Actions workflow in this repo: 10 minutes, 40 turns, 2 dollars, task in task.txt.`
+
+Each one put an unchanged copy of the wrapper in `scripts/`, made it executable and added `out/` to `.gitignore`.
+None of them ran it. Tried on a small Express demo repo with Claude Code 2.1.316.
+
 ## Measured
 
 One task on a small Express demo repo, five runs, Claude Code 2.1.316, as shown in the video:
