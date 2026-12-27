@@ -103,3 +103,7 @@ The guard is two rule kinds and an allow list of exact strings. Codex CLI and Ge
 can run the same script; their input JSON names the tool and its text differently, so the `jq` lines that read them
 change. For people, the same loop works as a git pre-commit step over `git diff --cached`. The known values can come
 from whatever secret store the project uses instead of `.env`.
+
+## Shown in
+
+- [Claude Code copies your .env into files? One hook denied 3 of 3](https://youtu.be/aqa5-tNm1yA) · E040 · 2026-12-27
